@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CATastophy</title>
+    <style>
+        :root {
+            --warm-cream: #fdf0d5;
+            --cozy-orange: #f4a261;
+            --soft-brown: #785133;
+            --white: #ffffff;
+            --gray: #8d99ae;
+            --red: #e63946;
+        }
+
+        body {
+            background-color: var(--warm-cream);
+            font-family: 'Comic Sans MS', 'Chalkboard SE', cursive;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            color: var(--soft-brown);
+        }
+
+        /* --- Riddler Cat (Top Left) --- */
+        #riddler-area {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .cat-svg-main { width: 140px; height: auto; transition: opacity 0.5s; }
+        
+        #bubble {
+            visibility: hidden;
+            background: var(--white);
+            border: 4px solid var(--soft-brown);
+            border-radius: 20px;
+            padding: 15px;
+            margin-top: 10px;
+            font-size: 1.1rem;
+            max-width: 300px;
+            position: relative;
+            box-shadow: 6px 6px 0px rgba(120, 81, 51, 0.1);
+        }
+
+        /* --- Main UI Layer --- */
+        #ui-layer {
+            z-index: 30;
+            margin-top: 30vh;
+            text-align: center;
+        }
+
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            padding: 12px;
+            border: 3px solid var(--soft-brown);
+            border-radius: 12px;
+            font-size: 1.1rem;
+            width: 220px;
+            outline: none;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: var(--cozy-orange);
+            border: 3px solid var(--soft-brown);
+            border-radius: 12px;
+            color: var(--white);
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .btn:disabled { background: var(--gray); cursor: not-allowed; }
+
+        /* --- Chasing Center --- */
+        #chase-orbit {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 1px; height: 1px;
+            visibility: hidden;
+        }
+
+        .chaser {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            top: -40px; 
+            left: -40px;
+            pointer-events: none;
+            transition: all 0.5s ease-in-out;
+        }
+
+        .orbiting-cat { animation: orbit 2.5s linear infinite; }
+        .orbiting-mouse { animation: orbit 2.5s linear infinite; animation-delay: -0.25s; }
+
+        @keyframes orbit {
+            from { transform: rotate(0deg) translateX(180px) rotate(0deg); }
+            to { transform: rotate(360deg) translateX(180px) rotate(-360deg); }
+        }
+
+        /* --- End States --- */
+        .bolt-left { transform: translateX(-100vw) !important; transition: 1.5s cubic-bezier(0.5, 0, 1, 1) !important; animation: none !important; }
+        .bolt-right { transform: translateX(100vw) !important; transition: 1.5s cubic-bezier(0.5, 0, 1, 1) !important; animation: none !important; }
+        .dust-fade { opacity: 0; transform: scale(2); transition: 0.8s; }
+
+        /* --- Mouse Lineup --- */
+        #mouse-lineup {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            justify-content: center;
+        }
+
+        .mouse-icon { width: 35px; height: 35px; fill: white; stroke: var(--soft-brown); stroke-width: 2px; transition: fill 0.3s; }
+        .mouse-red { fill: var(--red) !important; }
+        .mouse-grey { fill: var(--gray) !important; }
+
+        #feedback { font-size: 1.4rem; font-weight: bold; margin: 15px 0; height: 30px; }
+        #stats-bar { position: absolute; bottom: 15px; width: 100%; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div id="riddler-area">
+        <svg class="cat-svg-main" id="main-cat" viewBox="0 0 120 80">
+            <path d="M20,60 Q60,75 100,60 L100,50 Q60,65 20,50 Z" fill="#785133"/>
+            <circle cx="30" cy="40" r="18" fill="#785133"/>
+            <path d="M15,30 L22,10 L30,25 Z" fill="#785133"/>
+            <path d="M45,30 L38,10 L30,25 Z" fill="#785133"/>
+            <circle cx="24" cy="38" r="2" fill="white"/>
+            <circle cx="36" cy="38" r="2" fill="white"/>
+            <path d="M100,55 Q120,40 110,20" fill="none" stroke="#785133" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <div id="bubble">...</div>
+    </div>
+
+    <div id="ui-layer">
+        <div class="input-row">
+            <input type="text" id="answer-box" placeholder="Your answer...">
+            <button class="btn" id="q-btn" onclick="startGame()">Question</button>
+        </div>
+        <button class="btn" id="enter-btn" onclick="handleEnter()" disabled>ENTER</button>
+        <div id="feedback"></div>
+        <div id="mouse-lineup">
+            <svg class="mouse-icon" viewBox="0 0 100 100"><circle cx="50" cy="65" r="25"/><circle cx="30" cy="40" r="12"/><circle cx="70" cy="40" r="12"/></svg>
+            <svg class="mouse-icon" viewBox="0 0 100 100"><circle cx="50" cy="65" r="25"/><circle cx="30" cy="40" r="12"/><circle cx="70" cy="40" r="12"/></svg>
+            <svg class="mouse-icon" viewBox="0 0 100 100"><circle cx="50" cy="65" r="25"/><circle cx="30" cy="40" r="12"/><circle cx="70" cy="40" r="12"/></svg>
+            <svg class="mouse-icon" viewBox="0 0 100 100"><circle cx="50" cy="65" r="25"/><circle cx="30" cy="40" r="12"/><circle cx="70" cy="40" r="12"/></svg>
+            <svg class="mouse-icon" viewBox="0 0 100 100"><circle cx="50" cy="65" r="25"/><circle cx="30" cy="40" r="12"/><circle cx="70" cy="40" r="12"/></svg>
+        </div>
+    </div>
+
+    <div id="chase-orbit">
+        <div id="cat-runner" class="chaser">
+            <svg viewBox="0 0 100 100">
+                <path d="M25,30 L35,55 L55,30" fill="#785133"/><path d="M75,30 L65,55 L45,30" fill="#785133"/>
+                <circle cx="50" cy="65" r="30" fill="#785133"/>
+                <circle cx="40" cy="60" r="3" fill="white"/><circle cx="60" cy="60" r="3" fill="white"/>
+            </svg>
+        </div>
+        <div id="mouse-runner" class="chaser">
+            <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="70" r="20" fill="#adb5bd"/>
+                <circle cx="35" cy="50" r="10" fill="#adb5bd"/><circle cx="65" cy="50" r="10" fill="#adb5bd"/>
+            </svg>
+        </div>
+    </div>
+
+    <div id="stats-bar">
+        Wins: <span id="w-count">0</span> | Losses: <span id="l-count">0</span>
+    </div>
+
+    <script>
+        const allRiddles = [
+            { q: "The more of me there is, the less you see.", a: "darkness" },
+            { q: "What has hands but cannot clap?", a: "clock" },
+            { q: "What has keys but opens no locks?", a: "keyboard" },
+            { q: "I have a neck but no head.", a: "bottle" },
+            { q: "What gets wetter as it dries?", a: "towel" },
+            { q: "What stays in the corner but travels the world?", a: "stamp" }
+        ];
+
+        let riddleHistory = [];
+        let currentRiddle = null;
+        let attempts = 0;
+        let score = { w: 0, l: 0 };
+        let isRoundActive = false;
+
+        function startGame() {
+            if (isRoundActive) return;
+            
+            // Logic: Pick riddle & Start Chase
+            let available = allRiddles.filter(r => !riddleHistory.includes(r.q));
+            if (available.length === 0 || riddleHistory.length >= 25) {
+                riddleHistory = [];
+                available = allRiddles;
+            }
+            
+            currentRiddle = available[Math.floor(Math.random() * available.length)];
+            riddleHistory.push(currentRiddle.q);
+
+            document.getElementById('bubble').innerText = currentRiddle.q;
+            document.getElementById('bubble').style.visibility = 'visible';
+            
+            // Start Visual Chase
+            document.getElementById('chase-orbit').style.visibility = 'visible';
+            document.getElementById('cat-runner').classList.add('orbiting-cat');
+            document.getElementById('mouse-runner').classList.add('orbiting-mouse');
+            
+            document.getElementById('enter-btn').disabled = false;
+            document.getElementById('q-btn').disabled = true;
+            isRoundActive = true;
+        }
+
+        function handleEnter() {
+            if (!isRoundActive) return;
+
+            const inputField = document.getElementById('answer-box');
+            const val = inputField.value.toLowerCase().trim();
+            const mice = document.querySelectorAll('.mouse-icon');
+            const feedback = document.getElementById('feedback');
+
+            // Logic Decision #1: Unanswered
+            if (val === "") {
+                feedback.innerText = "Unanswered";
+                mice[attempts].classList.add('mouse-red');
+                attempts++;
+            } 
+            // Logic Decision #3: Correct
+            else if (val === currentRiddle.a) {
+                feedback.innerText = "Correct!";
+                mice[attempts].classList.add('mouse-grey');
+                endRound(true);
+                return;
+            } 
+            // Logic Decision #2: Incorrect
+            else {
+                feedback.innerText = "Incorrect";
+                mice[attempts].classList.add('mouse-red');
+                attempts++;
+            }
+
+            // Check if max attempts reached (5 mice red)
+            if (attempts >= 5) {
+                endRound(false);
+            }
+        }
+
+        function endRound(isWin) {
+            isRoundActive = false;
+            document.getElementById('enter-btn').disabled = true;
+            const cat = document.getElementById('cat-runner');
+            const mouse = document.getElementById('mouse-runner');
+
+            if (isWin) {
+                // Cat explodes, Mouse runs right
+                cat.classList.remove('orbiting-cat');
+                cat.classList.add('dust-fade');
+                
+                mouse.classList.remove('orbiting-mouse');
+                setTimeout(() => mouse.classList.add('bolt-right'), 100);
+                
+                score.w++;
+                document.getElementById('w-count').innerText = score.w;
+            } else {
+                // Cat catches mouse and runs left
+                cat.style.animation = "none";
+                mouse.style.animation = "none";
+                
+                // Position cat to "carry" mouse
+                cat.style.transform = "translate(-20px, 0)";
+                mouse.style.transform = "translate(10px, 5px) scale(0.8)";
+                
+                setTimeout(() => {
+                    cat.classList.add('bolt-left');
+                    mouse.classList.add('bolt-left');
+                }, 500);
+
+                score.l++;
+                document.getElementById('l-count').innerText = score.l;
+            }
+
+            // Revert to original starting look after animation
+            setTimeout(revertToOriginal, 2500);
+        }
+
+        function revertToOriginal() {
+            attempts = 0;
+            currentRiddle = null;
+            document.getElementById('answer-box').value = "";
+            document.getElementById('feedback').innerText = "";
+            document.getElementById('bubble').style.visibility = 'hidden';
+            document.getElementById('chase-orbit').style.visibility = 'hidden';
+            document.getElementById('q-btn').disabled = false;
+            
+            const cat = document.getElementById('cat-runner');
+            const mouse = document.getElementById('mouse-runner');
+            
+            cat.className = 'chaser';
+            mouse.className = 'chaser';
+            cat.style.animation = "";
+            mouse.style.animation = "";
+            cat.style.transform = "";
+            mouse.style.transform = "";
+            
+            document.querySelectorAll('.mouse-icon').forEach(m => {
+                m.classList.remove('mouse-red', 'mouse-grey');
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+/* General Reset & Base Styles */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: #003a4a; /* Slightly darker for better contrast */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #333;
+    line-height: 1.6;
+}
+
+/* Typography */
+h1, h2, h3, .Titles, .List {
+    font-family: "Orbitron", sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+/* Header */
+header {
+    background-color: #002439;
+    color: #e4eff0;
+    text-align: center;
+    padding: 40px 20px;
+    border-bottom: 3px solid #4e7988;
+}
+
+.subtitle {
+    font-style: italic;
+    margin-top: 10px;
+    opacity: 0.8;
+}
+
+/* Navigation */
+.Concepts {
+    display: flex;
+    justify-content: center;
+    background-color: #e4eff0;
+    padding: 0;
+}
+
+.List {
+    flex: 1;
+    color: #002439;
+    text-align: center;
+    padding: 15px;
+    text-decoration: none;
+    transition: background 0.3s, color 0.3s;
+    font-size: 0.9rem;
+    border-right: 1px solid #ccc;
+}
+
+.List:last-child { border-right: none; }
+
+.List:hover {
+    background-color: #005066;
+    color: white;
+}
+
+/* Hero Divider */
+.Divider {
+    height: 150px; /* Increased height for impact */
+    background-color: black;
+    overflow: hidden;
+}
+
+.Divider img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.7;
+}
+
+/* Content Sections */
+.Sections, .Video {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+.Video {
+    background-color: #4e7988;
+    color: #e4eff0;
+    text-align: center;
+}
+
+.Sections {
+    background-color: #e4eff0;
+    text-align: left; /* Left align for readability */
+}
+
+.Titles {
+    margin-bottom: 20px;
+    color: #002439;
+    border-bottom: 2px solid #005066;
+    display: inline-block;
+    padding-bottom: 5px;
+}
+
+/* Fix for nested list alignment */
+.list-container {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    text-align: left;
+}
+
+ol > li {
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+ul {
+    list-style-type: circle;
+    margin-left: 20px;
+    font-weight: normal;
+}
+
+/* Footer Links */
+.EndTab {
+    padding: 40px;
+    background: #002439;
+    margin-top: 50px;
+}
+
+.EndTab a {
+    color: #e4eff0;
+    margin: 0 15px;
+    text-decoration: none;
+    font-family: "Orbitron", sans-serif;
+    font-size: medium;
+}
+
+.EndTab a:hover {
+    text-decoration: underline;
+}
+
+/* Video Responsiveness */
+.video-container {
+    position: relative;
+    padding-bottom: 56.25%;
+    height: 0;
+    margin-top: 20px;
+}
+
+.video-container iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+
